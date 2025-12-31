@@ -1,0 +1,19 @@
+<div class="toast-container">
+  <div 
+    *ngFor="let notification of notifications; trackBy: trackByFn" 
+    class="toast"
+    [ngClass]="'toast-' + notification.type"
+    [@slideIn]
+  >
+    <div class="toast-icon">
+      <i [ngClass]="getIconClass(notification.type)"></i>
+    </div>
+    <div class="toast-content">
+      <h4 class="toast-title" *ngIf="notification.title">{{ notification.title }}</h4>
+      <p class="toast-message">{{ notification.message }}</p>
+    </div>
+    <button class="toast-close" (click)="removeNotification(notification.id)">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+</div>

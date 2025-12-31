@@ -1,0 +1,41 @@
+<div class="server-error-container">
+  <div class="server-error-content">
+    <div class="error-illustration">
+      <div class="error-number">500</div>
+      <div class="error-icon">
+        <i class="fas fa-server"></i>
+      </div>
+    </div>
+    
+    <div class="error-message">
+      <h1>Server Error</h1>
+      <p>We're experiencing some technical difficulties. Please try again later.</p>
+    </div>
+    
+    <div class="error-details" *ngIf="errorMessage">
+      <details>
+        <summary>Error Details</summary>
+        <pre>{{ errorMessage }}</pre>
+      </details>
+    </div>
+    
+    <div class="error-actions">
+      <button class="btn btn-primary" (click)="retry()">
+        <i class="fas fa-redo"></i>
+        Try Again
+      </button>
+      <a routerLink="/" class="btn btn-outline">
+        <i class="fas fa-home"></i>
+        Go Home
+      </a>
+    </div>
+    
+    <div class="support-info">
+      <p>If the problem persists, please contact our support team:</p>
+      <a href="mailto:support@homivespa.com" class="support-link">
+        <i class="fas fa-envelope"></i>
+        support@homivespa.com
+      </a>
+    </div>
+  </div>
+</div>

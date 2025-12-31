@@ -1,0 +1,117 @@
+<div class="property-gallery">
+  <div class="gallery-main" *ngIf="images && images.length > 0">
+    <div class="main-image-container">
+      <img 
+        [src]="getCurrentImage()" 
+        [alt]="title + ' - Image ' + (currentIndex + 1)"
+        class="main-image"
+        (error)="onImageError($event)"
+      />
+      
+      <div class="image-overlay">
+        <div class="image-counter">
+          {{ currentIndex + 1 }} / {{ images.length }}
+        </div>
+        
+        <button class="fullscreen-btn" (click)="openFullscreen()" title="View Fullscreen">
+          <i class="fas fa-expand"></i>
+        </button>
+      </div>
+      
+      <button 
+        class="nav-btn prev-btn" 
+        (click)="previousImage()"
+        [disabled]="images.length <= 1"
+        title="Previous Image"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <button 
+        class="nav-btn next-btn" 
+        (click)="nextImage()"
+        [disabled]="images.length <= 1"
+        title="Next Image"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    
+    <div class="thumbnail-strip" *ngIf="images.length > 1">
+      <div class="thumbnails-container">
+        <button
+          class="thumbnail"
+          *ngFor="let image of images; let i = index"
+          [class.active]="i === currentIndex"
+          (click)="selectImage(i)"
+        >
+          <img 
+            [src]="getThumbnailUrl(image)" 
+            [alt]="title + ' - Thumbnail ' + (i + 1)"
+            (error)="onThumbnailError($event)"
+          />
+        </button>
+      </div>
+      
+      <button 
+        class="scroll-btn scroll-left"
+        (click)="scrollThumbnails('left')"
+        [disabled]="!canScrollLeft"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <button 
+        class="scroll-btn scroll-right"
+        (click)="scrollThumbnails('right')"
+        [disabled]="!canScrollRight"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="no-images" *ngIf="!images || images.length === 0">
+    <div class="no-images-content">
+      <i class="fas fa-image"></i>
+      <p>No images available</p>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Modal -->
+<div class="fullscreen-modal" *ngIf="isFullscreen" (click)="closeFullscreen()">
+  <div class="fullscreen-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeFullscreen()" title="Close Fullscreen">
+      <i class="fas fa-times"></i>
+    </button>
+    
+    <img 
+      [src]="getCurrentImage()" 
+      [alt]="title + ' - Fullscreen Image ' + (currentIndex + 1)"
+      class="fullscreen-image"
+    />
+    
+    <button 
+      class="fullscreen-nav prev" 
+      (click)="previousImage()"
+      [disabled]="images.length <= 1"
+      title="Previous Image"
+    >
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    
+    <button 
+      class="fullscreen-nav next" 
+      (click)="nextImage()"
+      [disabled]="images.length <= 1"
+      title="Next Image"
+    >
+      <i class="fas fa-chevron-right"></i>
+    </button>
+    
+    <div class="fullscreen-counter">
+      {{ currentIndex + 1 }} / {{ images.length }}
+    </div>
+  </div>
+</div>

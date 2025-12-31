@@ -1,0 +1,171 @@
+.not-found-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 2rem;
+}
+
+.not-found-content {
+  text-align: center;
+  max-width: 600px;
+  background: white;
+  padding: 3rem;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.error-illustration {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.error-number {
+  font-size: 8rem;
+  font-weight: 900;
+  color: #ecf0f1;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.error-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  i {
+    font-size: 4rem;
+    color: #3498db;
+  }
+}
+
+.error-message {
+  margin-bottom: 2rem;
+  
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+  }
+  
+  p {
+    font-size: 1.1rem;
+    color: #7f8c8d;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  
+  &.btn-primary {
+    background: #3498db;
+    color: white;
+    
+    &:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+    }
+  }
+  
+  &.btn-outline {
+    border: 2px solid #3498db;
+    color: #3498db;
+    background: transparent;
+    
+    &:hover {
+      background: #3498db;
+      color: white;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.helpful-links {
+  border-top: 1px solid #ecf0f1;
+  padding-top: 2rem;
+  
+  h3 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+  }
+  
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  li {
+    margin: 0;
+  }
+  
+  a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background: #3498db;
+      color: white;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .not-found-content {
+    padding: 2rem;
+  }
+  
+  .error-number {
+    font-size: 6rem;
+  }
+  
+  .error-icon i {
+    font-size: 3rem;
+  }
+  
+  .error-message h1 {
+    font-size: 2rem;
+  }
+  
+  .error-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .helpful-links ul {
+    flex-direction: column;
+    align-items: center;
+  }
+}

@@ -1,0 +1,259 @@
+<div class="property-list-container">
+  <div class="container">
+    <!-- Header Section -->
+    <div class="page-header">
+      <h1>Properties</h1>
+      <p>Discover your perfect home from our extensive collection</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="search-section">
+      <app-search-bar 
+        [showQuickFilters]="true"
+        [showAdvanced]="true"
+        (search)="onSearch($event)"
+        placeholder="Search properties by location, type, or price...">
+      </app-search-bar>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filters-section" [class.expanded]="showFilters">
+      <div class="filters-header">
+        <button class="filter-toggle" (click)="toggleFilters()">
+          <i class="fas fa-filter"></i>
+          Filters
+          <i [class]="showFilters ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+        </button>
+        
+        <div class="view-controls">
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'grid'"
+            (click)="setViewMode('grid')"
+          >
+            <i class="fas fa-th-large"></i>
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'list'"
+            (click)="setViewMode('list')"
+          >
+            <i class="fas fa-list"></i>
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'map'"
+            (click)="setViewMode('map')"
+          >
+            <i class="fas fa-map"></i>
+          </button>
+        </div>
+      </div>
+      
+      <app-filter-panel 
+        *ngIf="showFilters"
+        [filters]="currentFilters"
+        (filtersChange)="onFiltersChange($event)">
+      </app-filter-panel>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="results-summary">
+      <div class="results-info">
+        <span class="results-count">{{ totalResults }} properties found</span>
+        <span class="results-location" *ngIf="searchLocation">in {{ searchLocation }}</span>
+      </div>
+      
+      <div class="sort-controls">
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" [(ngModel)]="sortBy" (change)="onSortChange()">
+          <option value="newest">Newest First</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="area-large">Area: Largest First</option>
+          <option value="area-small">Area: Smallest First</option>
+          <option value="featured">Featured First</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Filters -->
+    <div class="active-filters" *ngIf="activeFilters.length > 0">
+      <span class="filter-label">Active filters:</span>
+      <div class="filter-tags">
+        <span 
+          class="filter-tag" 
+          *ngFor="let filter of activeFilters"
+          (click)="removeFilter(filter)"
+        >
+          {{ filter.label }}
+          <i class="fas fa-times"></i>
+        </span>
+      </div>
+      <button class="clear-all-btn" (click)="clearAllFilters()">
+        Clear All
+      </button>
+    </div>
+
+    <!-- Properties Display -->
+    <div class="properties-section">
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="isLoading">
+        <div class="loading-grid">
+          <div class="property-skeleton" *ngFor="let item of [1,2,3,4,5,6]"></div>
+        </div>
+      </div>
+
+      <!-- Grid View -->
+      <div 
+        class="properties-grid" 
+        *ngIf="!isLoading && viewMode === 'grid' && properties.length > 0"
+      >
+        <app-property-card 
+          *ngFor="let property of properties; trackBy: trackByProperty" 
+          [property]="property"
+          [showFavorite]="true">
+        </app-property-card>
+      </div>
+
+      <!-- List View -->
+      <div 
+        class="properties-list" 
+        *ngIf="!isLoading && viewMode === 'list' && properties.length > 0"
+      >
+        <div 
+          class="property-list-item" 
+          *ngFor="let property of properties; trackBy: trackByProperty"
+        >
+          <div class="property-image">
+            <img 
+              [src]="getMainImage(property)" 
+              [alt]="property.title"
+              (error)="onImageError($event)"
+            />
+            <div class="property-badges">
+              <span class="badge badge-type">{{ property.type }}</span>
+              <span class="badge badge-status" [class]="'badge-' + property.status.toLowerCase()">
+                {{ property.status }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="property-details">
+            <div class="property-header">
+              <h3>{{ property.title }}</h3>
+              <div class="property-price">
+                <span class="price">${{ property.price | number:'1.0-0' }}</span>
+                <span class="price-period" *ngIf="property.status === 'Rent'">/month</span>
+              </div>
+            </div>
+            
+            <div class="property-location">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{{ property.address }}, {{ property.city }}</span>
+            </div>
+            
+            <div class="property-features">
+              <div class="feature" *ngIf="property.bedrooms">
+                <i class="fas fa-bed"></i>
+                <span>{{ property.bedrooms }} bed{{ property.bedrooms > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="feature" *ngIf="property.bathrooms">
+                <i class="fas fa-bath"></i>
+                <span>{{ property.bathrooms }} bath{{ property.bathrooms > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="feature" *ngIf="property.area">
+                <i class="fas fa-ruler-combined"></i>
+                <span>{{ property.area }} sq ft</span>
+              </div>
+            </div>
+            
+            <p class="property-description">
+              {{ property.description | slice:0:150 }}{{ property.description.length > 150 ? '...' : '' }}
+            </p>
+          </div>
+          
+          <div class="property-actions">
+            <button class="btn btn-primary" (click)="viewProperty(property.id)">
+              View Details
+            </button>
+            <button class="btn btn-outline" (click)="contactOwner(property)">
+              Contact
+            </button>
+            <button 
+              class="favorite-btn"
+              [class.active]="isFavorite(property.id)"
+              (click)="toggleFavorite(property.id)"
+            >
+              <i [class]="isFavorite(property.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map View -->
+      <div 
+        class="properties-map-container" 
+        *ngIf="!isLoading && viewMode === 'map'"
+      >
+        <app-properties-map 
+          [properties]="properties"
+          [center]="mapCenter"
+          [zoom]="mapZoom"
+          (propertySelect)="onPropertySelect($event)">
+        </app-properties-map>
+      </div>
+
+      <!-- No Results -->
+      <div class="no-results" *ngIf="!isLoading && properties.length === 0">
+        <div class="no-results-content">
+          <i class="fas fa-search"></i>
+          <h3>No properties found</h3>
+          <p>Try adjusting your search criteria or filters to find more properties.</p>
+          <button class="btn btn-primary" (click)="clearAllFilters()">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section" *ngIf="!isLoading && properties.length > 0 && totalPages > 1">
+      <nav class="pagination">
+        <button 
+          class="page-btn prev"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(currentPage - 1)"
+        >
+          <i class="fas fa-chevron-left"></i>
+          Previous
+        </button>
+        
+        <div class="page-numbers">
+          <button 
+            class="page-btn"
+            *ngFor="let page of getPageNumbers()"
+            [class.active]="page === currentPage"
+            [disabled]="page === '...'"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        </div>
+        
+        <button 
+          class="page-btn next"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)"
+        >
+          Next
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </nav>
+      
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalResults) }} of {{ totalResults }} properties
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,172 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Create Account</h1>
+      <p>Join HomiveSPA and find your dream home</p>
+    </div>
+    
+    <form class="auth-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input
+              type="text"
+              id="firstName"
+              formControlName="firstName"
+              placeholder="Enter your first name"
+              class="form-control"
+              [class.error]="isFieldInvalid('firstName')"
+            />
+          </div>
+          <div class="error-message" *ngIf="isFieldInvalid('firstName')">
+            <span *ngIf="registerForm.get('firstName')?.errors?.['required']">First name is required</span>
+            <span *ngIf="registerForm.get('firstName')?.errors?.['minlength']">First name must be at least 2 characters</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input
+              type="text"
+              id="lastName"
+              formControlName="lastName"
+              placeholder="Enter your last name"
+              class="form-control"
+              [class.error]="isFieldInvalid('lastName')"
+            />
+          </div>
+          <div class="error-message" *ngIf="isFieldInvalid('lastName')">
+            <span *ngIf="registerForm.get('lastName')?.errors?.['required']">Last name is required</span>
+            <span *ngIf="registerForm.get('lastName')?.errors?.['minlength']">Last name must be at least 2 characters</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-group">
+          <i class="fas fa-envelope input-icon"></i>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            class="form-control"
+            [class.error]="isFieldInvalid('email')"
+          />
+        </div>
+        <div class="error-message" *ngIf="isFieldInvalid('email')">
+          <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-group">
+          <i class="fas fa-lock input-icon"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Create a password"
+            class="form-control"
+            [class.error]="isFieldInvalid('password')"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePassword()"
+          >
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="isFieldInvalid('password')">
+          <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Password must be at least 8 characters</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['pattern']">Password must contain at least one uppercase letter, one lowercase letter, and one number</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-group">
+          <i class="fas fa-lock input-icon"></i>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="Confirm your password"
+            class="form-control"
+            [class.error]="isFieldInvalid('confirmPassword')"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="toggleConfirmPassword()"
+          >
+            <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="isFieldInvalid('confirmPassword')">
+          <span *ngIf="registerForm.get('confirmPassword')?.errors?.['required']">Please confirm your password</span>
+          <span *ngIf="registerForm.get('confirmPassword')?.errors?.['passwordMismatch']">Passwords do not match</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="agreeToTerms">
+          <span class="checkmark"></span>
+          I agree to the <a href="#" target="_blank">Terms of Service</a> and <a href="#" target="_blank">Privacy Policy</a>
+        </label>
+        <div class="error-message" *ngIf="isFieldInvalid('agreeToTerms')">
+          <span *ngIf="registerForm.get('agreeToTerms')?.errors?.['required']">You must agree to the terms and conditions</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="subscribeNewsletter">
+          <span class="checkmark"></span>
+          Subscribe to our newsletter for property updates and market insights
+        </label>
+      </div>
+      
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary btn-full"
+          [disabled]="registerForm.invalid || isLoading"
+        >
+          <i class="fas fa-spinner fa-spin" *ngIf="isLoading"></i>
+          <span *ngIf="!isLoading">Create Account</span>
+          <span *ngIf="isLoading">Creating Account...</span>
+        </button>
+      </div>
+      
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+      
+      <div class="social-login">
+        <button type="button" class="btn btn-social btn-google">
+          <i class="fab fa-google"></i>
+          Sign up with Google
+        </button>
+        <button type="button" class="btn btn-social btn-facebook">
+          <i class="fab fa-facebook-f"></i>
+          Sign up with Facebook
+        </button>
+      </div>
+    </form>
+    
+    <div class="auth-footer">
+      <p>Already have an account? <a routerLink="/auth/login">Sign in here</a></p>
+    </div>
+  </div>
+</div>

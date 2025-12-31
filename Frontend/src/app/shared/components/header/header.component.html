@@ -1,0 +1,38 @@
+<header class="header">
+  <div class="container">
+    <div class="nav-brand">
+      <a routerLink="/" class="logo">
+        <h1>HomiveSPA</h1>
+      </a>
+    </div>
+    
+    <nav class="nav-menu" [class.active]="isMenuOpen">
+      <ul class="nav-list">
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a></li>
+        <li><a routerLink="/properties" routerLinkActive="active">Properties</a></li>
+        <li><a routerLink="/search" routerLinkActive="active">Search</a></li>
+        <li><a routerLink="/mortgage-calculator" routerLinkActive="active">Calculator</a></li>
+        <li><a routerLink="/blog" routerLinkActive="active">Blog</a></li>
+        <li><a routerLink="/about" routerLinkActive="active">About</a></li>
+        <li><a routerLink="/contact" routerLinkActive="active">Contact</a></li>
+      </ul>
+      
+      <div class="auth-buttons" *ngIf="!isAuthenticated">
+        <a routerLink="/auth/login" class="btn btn-outline">Login</a>
+        <a routerLink="/auth/register" class="btn btn-primary">Register</a>
+      </div>
+      
+      <div class="user-menu" *ngIf="isAuthenticated">
+        <a routerLink="/dashboard" class="btn btn-outline">Dashboard</a>
+        <a routerLink="/favorites" class="btn btn-outline">Favorites</a>
+        <button (click)="logout()" class="btn btn-secondary">Logout</button>
+      </div>
+    </nav>
+    
+    <button class="mobile-menu-toggle" (click)="toggleMenu()" [class.active]="isMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>

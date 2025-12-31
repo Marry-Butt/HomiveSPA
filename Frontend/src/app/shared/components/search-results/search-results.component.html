@@ -1,0 +1,238 @@
+<div class="search-results-container">
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-grid" [ngClass]="'loading-' + viewMode">
+      <div class="result-skeleton" *ngFor="let item of [1,2,3,4,5,6]"></div>
+    </div>
+  </div>
+
+  <!-- Grid View -->
+  <div 
+    class="results-grid" 
+    *ngIf="!isLoading && viewMode === 'grid' && properties.length > 0"
+  >
+    <app-property-card 
+      *ngFor="let property of properties; trackBy: trackByProperty" 
+      [property]="property"
+      [showFavorite]="true">
+    </app-property-card>
+  </div>
+
+  <!-- List View -->
+  <div 
+    class="results-list" 
+    *ngIf="!isLoading && viewMode === 'list' && properties.length > 0"
+  >
+    <div 
+      class="property-list-item" 
+      *ngFor="let property of properties; trackBy: trackByProperty"
+    >
+      <div class="property-image">
+        <img 
+          [src]="getMainImage(property)" 
+          [alt]="property.title"
+          (error)="onImageError($event)"
+          appLazyLoadImage
+        />
+        <div class="property-badges">
+          <span class="badge badge-type">{{ property.type }}</span>
+          <span class="badge badge-status" [class]="'badge-' + property.status.toLowerCase()">
+            {{ property.status }}
+          </span>
+          <span class="badge badge-featured" *ngIf="property.isFeatured">Featured</span>
+        </div>
+        
+        <button 
+          class="favorite-btn" 
+          [class.active]="isFavorite(property.id)"
+          (click)="toggleFavorite(property.id)"
+        >
+          <i [class]="isFavorite(property.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
+        </button>
+      </div>
+      
+      <div class="property-details">
+        <div class="property-header">
+          <h3>{{ property.title }}</h3>
+          <div class="property-price">
+            <span class="price">${{ property.price | number:'1.0-0' }}</span>
+            <span class="price-period" *ngIf="property.status === 'Rent'">/month</span>
+          </div>
+        </div>
+        
+        <div class="property-location">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ property.address }}, {{ property.city }}</span>
+        </div>
+        
+        <div class="property-features">
+          <div class="feature" *ngIf="property.bedrooms">
+            <i class="fas fa-bed"></i>
+            <span>{{ property.bedrooms }} bed{{ property.bedrooms > 1 ? 's' : '' }}</span>
+          </div>
+          <div class="feature" *ngIf="property.bathrooms">
+            <i class="fas fa-bath"></i>
+            <span>{{ property.bathrooms }} bath{{ property.bathrooms > 1 ? 's' : '' }}</span>
+          </div>
+          <div class="feature" *ngIf="property.area">
+            <i class="fas fa-ruler-combined"></i>
+            <span>{{ property.area }} sq ft</span>
+          </div>
+        </div>
+        
+        <p class="property-description">
+          {{ property.description | slice:0:200 }}{{ property.description.length > 200 ? '...' : '' }}
+        </p>
+        
+        <div class="property-highlights" *ngIf="property.highlights && property.highlights.length > 0">
+          <span class="highlight" *ngFor="let highlight of property.highlights | slice:0:3">
+            {{ highlight }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="property-actions">
+        <button class="btn btn-primary" (click)="viewProperty(property.id)">
+          <i class="fas fa-eye"></i>
+          View Details
+        </button>
+        <button class="btn btn-outline" (click)="contactOwner(property)">
+          <i class="fas fa-envelope"></i>
+          Contact
+        </button>
+        <button class="btn btn-outline" (click)="scheduleViewing(property)">
+          <i class="fas fa-calendar"></i>
+          Schedule Tour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map View -->
+  <div 
+    class="results-map-container" 
+    *ngIf="!isLoading && viewMode === 'map'"
+  >
+    <div class="map-wrapper">
+      <app-properties-map 
+        [properties]="properties"
+        [center]="mapCenter"
+        [zoom]="mapZoom"
+        [selectedProperty]="selectedProperty"
+        (propertySelect)="onPropertySelect($event)"
+        (mapBoundsChange)="onMapBoundsChange($event)">
+      </app-properties-map>
+      
+      <!-- Map Controls -->
+      <div class="map-controls">
+        <button class="map-control-btn" (click)="fitMapToResults()" title="Fit to Results">
+          <i class="fas fa-compress-arrows-alt"></i>
+        </button>
+        <button class="map-control-btn" (click)="toggleMapStyle()" title="Toggle Map Style">
+          <i class="fas fa-layer-group"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Selected Property Card -->
+    <div class="selected-property-card" *ngIf="selectedProperty">
+      <button class="close-card-btn" (click)="clearSelectedProperty()">
+        <i class="fas fa-times"></i>
+      </button>
+      
+      <app-property-card 
+        [property]="selectedProperty"
+        [showFavorite]="true"
+        [compact]="true">
+      </app-property-card>
+    </div>
+  </div>
+
+  <!-- No Results -->
+  <div class="no-results" *ngIf="!isLoading && properties.length === 0">
+    <div class="no-results-content">
+      <i class="fas fa-search"></i>
+      <h3>No properties found</h3>
+      <p>We couldn't find any properties matching your search criteria.</p>
+      
+      <div class="no-results-suggestions">
+        <h4>Try:</h4>
+        <ul>
+          <li>Expanding your search area</li>
+          <li>Adjusting your price range</li>
+          <li>Removing some filters</li>
+          <li>Searching for different property types</li>
+        </ul>
+      </div>
+      
+      <div class="no-results-actions">
+        <button class="btn btn-primary" (click)="clearFilters()">
+          <i class="fas fa-filter"></i>
+          Clear All Filters
+        </button>
+        <button class="btn btn-outline" (click)="expandSearch()">
+          <i class="fas fa-expand-arrows-alt"></i>
+          Expand Search Area
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-section" *ngIf="!isLoading && properties.length > 0 && totalPages > 1">
+    <nav class="pagination">
+      <button 
+        class="page-btn prev"
+        [disabled]="currentPage === 1"
+        (click)="goToPage(currentPage - 1)"
+      >
+        <i class="fas fa-chevron-left"></i>
+        Previous
+      </button>
+      
+      <div class="page-numbers">
+        <button 
+          class="page-btn"
+          *ngFor="let page of getPageNumbers()"
+          [class.active]="page === currentPage"
+          [disabled]="page === '...'"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      </div>
+      
+      <button 
+        class="page-btn next"
+        [disabled]="currentPage === totalPages"
+        (click)="goToPage(currentPage + 1)"
+      >
+        Next
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </nav>
+    
+    <div class="pagination-info">
+      Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalResults) }} of {{ totalResults }} properties
+    </div>
+    
+    <div class="page-size-selector">
+      <label for="pageSize">Show:</label>
+      <select id="pageSize" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+        <option value="12">12 per page</option>
+        <option value="24">24 per page</option>
+        <option value="48">48 per page</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Load More Button (Alternative to Pagination) -->
+  <div class="load-more-section" *ngIf="!isLoading && properties.length > 0 && hasMoreResults && !showPagination">
+    <button class="btn btn-outline load-more-btn" (click)="loadMoreResults()" [disabled]="isLoadingMore">
+      <i class="fas fa-spinner fa-spin" *ngIf="isLoadingMore"></i>
+      <i class="fas fa-plus" *ngIf="!isLoadingMore"></i>
+      <span *ngIf="!isLoadingMore">Load More Properties</span>
+      <span *ngIf="isLoadingMore">Loading...</span>
+    </button>
+  </div>
+</div>

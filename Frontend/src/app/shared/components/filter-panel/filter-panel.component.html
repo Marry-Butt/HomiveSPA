@@ -1,0 +1,204 @@
+<div class="filter-panel">
+  <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="filter-sections">
+      <!-- Property Type -->
+      <div class="filter-section">
+        <h4 class="filter-title">Property Type</h4>
+        <div class="filter-options">
+          <label class="checkbox-option" *ngFor="let type of propertyTypes">
+            <input 
+              type="checkbox" 
+              [value]="type.value"
+              (change)="onPropertyTypeChange(type.value, $event)"
+            />
+            <span class="checkmark"></span>
+            <span class="option-label">{{ type.label }}</span>
+            <span class="option-count">({{ type.count }})</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-section">
+        <h4 class="filter-title">Price Range</h4>
+        <div class="price-inputs">
+          <div class="input-group">
+            <label>Min Price</label>
+            <input 
+              type="number" 
+              formControlName="minPrice"
+              placeholder="0"
+              class="price-input"
+            />
+          </div>
+          <div class="input-separator">to</div>
+          <div class="input-group">
+            <label>Max Price</label>
+            <input 
+              type="number" 
+              formControlName="maxPrice"
+              placeholder="Any"
+              class="price-input"
+            />
+          </div>
+        </div>
+        
+        <div class="price-presets">
+          <button 
+            type="button"
+            class="preset-btn"
+            *ngFor="let preset of pricePresets"
+            [class.active]="isPresetActive(preset)"
+            (click)="selectPricePreset(preset)"
+          >
+            {{ preset.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Bedrooms -->
+      <div class="filter-section">
+        <h4 class="filter-title">Bedrooms</h4>
+        <div class="number-options">
+          <button 
+            type="button"
+            class="number-btn"
+            *ngFor="let option of bedroomOptions"
+            [class.active]="filterForm.get('bedrooms')?.value === option.value"
+            (click)="selectBedrooms(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Bathrooms -->
+      <div class="filter-section">
+        <h4 class="filter-title">Bathrooms</h4>
+        <div class="number-options">
+          <button 
+            type="button"
+            class="number-btn"
+            *ngFor="let option of bathroomOptions"
+            [class.active]="filterForm.get('bathrooms')?.value === option.value"
+            (click)="selectBathrooms(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Range -->
+      <div class="filter-section">
+        <h4 class="filter-title">Area (sq ft)</h4>
+        <div class="area-inputs">
+          <div class="input-group">
+            <label>Min Area</label>
+            <input 
+              type="number" 
+              formControlName="minArea"
+              placeholder="0"
+              class="area-input"
+            />
+          </div>
+          <div class="input-separator">to</div>
+          <div class="input-group">
+            <label>Max Area</label>
+            <input 
+              type="number" 
+              formControlName="maxArea"
+              placeholder="Any"
+              class="area-input"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Property Status -->
+      <div class="filter-section">
+        <h4 class="filter-title">Property Status</h4>
+        <div class="filter-options">
+          <label class="radio-option" *ngFor="let status of propertyStatuses">
+            <input 
+              type="radio" 
+              name="status"
+              [value]="status.value"
+              formControlName="status"
+            />
+            <span class="radiomark"></span>
+            <span class="option-label">{{ status.label }}</span>
+            <span class="option-count">({{ status.count }})</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="filter-section">
+        <h4 class="filter-title">Features</h4>
+        <div class="filter-options">
+          <label class="checkbox-option" *ngFor="let feature of propertyFeatures">
+            <input 
+              type="checkbox" 
+              [value]="feature.value"
+              (change)="onFeatureChange(feature.value, $event)"
+            />
+            <span class="checkmark"></span>
+            <span class="option-label">{{ feature.label }}</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="filter-section">
+        <h4 class="filter-title">Location</h4>
+        <div class="location-inputs">
+          <div class="input-group">
+            <label>City</label>
+            <input 
+              type="text" 
+              formControlName="city"
+              placeholder="Enter city"
+              class="location-input"
+            />
+          </div>
+          <div class="input-group">
+            <label>State</label>
+            <select formControlName="state" class="location-select">
+              <option value="">All States</option>
+              <option *ngFor="let state of states" [value]="state.value">
+                {{ state.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Listed -->
+      <div class="filter-section">
+        <h4 class="filter-title">Date Listed</h4>
+        <div class="date-options">
+          <label class="radio-option" *ngFor="let option of dateOptions">
+            <input 
+              type="radio" 
+              name="dateRange"
+              [value]="option.value"
+              formControlName="dateRange"
+            />
+            <span class="radiomark"></span>
+            <span class="option-label">{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Actions -->
+    <div class="filter-actions">
+      <button type="button" class="btn btn-secondary" (click)="resetFilters()">
+        Reset All
+      </button>
+      <button type="submit" class="btn btn-primary">
+        Apply Filters
+      </button>
+    </div>
+  </form>
+</div>

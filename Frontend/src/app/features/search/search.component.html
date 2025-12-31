@@ -1,0 +1,256 @@
+<div class="search-container">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Property Search</h1>
+      <p>Find your perfect property with our advanced search tools</p>
+    </div>
+
+    <!-- Main Search Bar -->
+    <div class="main-search">
+      <app-search-bar 
+        [showQuickFilters]="true"
+        [showAdvanced]="true"
+        (search)="onSearch($event)"
+        placeholder="Search by location, property type, price range, or keywords...">
+      </app-search-bar>
+    </div>
+
+    <!-- Search Results -->
+    <div class="search-results-section" *ngIf="hasSearched">
+      <!-- Results Header -->
+      <div class="results-header">
+        <div class="results-info">
+          <h2>Search Results</h2>
+          <p *ngIf="searchQuery">
+            Results for "<strong>{{ searchQuery }}</strong>"
+            <span *ngIf="searchLocation"> in {{ searchLocation }}</span>
+          </p>
+          <p class="results-count">{{ totalResults }} properties found</p>
+        </div>
+        
+        <div class="view-controls">
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'grid'"
+            (click)="setViewMode('grid')"
+            title="Grid View"
+          >
+            <i class="fas fa-th-large"></i>
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'list'"
+            (click)="setViewMode('list')"
+            title="List View"
+          >
+            <i class="fas fa-list"></i>
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'map'"
+            (click)="setViewMode('map')"
+            title="Map View"
+          >
+            <i class="fas fa-map"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters and Sort -->
+      <div class="filters-sort-section">
+        <button class="filters-toggle" (click)="toggleFilters()">
+          <i class="fas fa-filter"></i>
+          Filters
+          <span class="filter-count" *ngIf="activeFiltersCount > 0">({{ activeFiltersCount }})</span>
+          <i [class]="showFilters ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+        </button>
+        
+        <div class="sort-controls">
+          <label for="sortBy">Sort by:</label>
+          <select id="sortBy" [(ngModel)]="sortBy" (change)="onSortChange()">
+            <option value="relevance">Most Relevant</option>
+            <option value="newest">Newest First</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="area-large">Area: Largest First</option>
+            <option value="area-small">Area: Smallest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Advanced Filters Panel -->
+      <div class="filters-panel" [class.expanded]="showFilters">
+        <app-filter-panel 
+          [filters]="currentFilters"
+          (filtersChange)="onFiltersChange($event)">
+        </app-filter-panel>
+      </div>
+
+      <!-- Active Filters -->
+      <div class="active-filters" *ngIf="activeFilters.length > 0">
+        <span class="filter-label">Active filters:</span>
+        <div class="filter-tags">
+          <span 
+            class="filter-tag" 
+            *ngFor="let filter of activeFilters"
+            (click)="removeFilter(filter)"
+          >
+            {{ filter.label }}
+            <i class="fas fa-times"></i>
+          </span>
+        </div>
+        <button class="clear-all-btn" (click)="clearAllFilters()">
+          Clear All
+        </button>
+      </div>
+
+      <!-- Search Results Display -->
+      <app-search-results
+        [properties]="searchResults"
+        [viewMode]="viewMode"
+        [isLoading]="isSearching"
+        [totalResults]="totalResults"
+        [currentPage]="currentPage"
+        [pageSize]="pageSize"
+        [mapCenter]="mapCenter"
+        [mapZoom]="mapZoom"
+        (pageChange)="onPageChange($event)"
+        (propertySelect)="onPropertySelect($event)">
+      </app-search-results>
+    </div>
+
+    <!-- Search Suggestions -->
+    <div class="search-suggestions-section" *ngIf="!hasSearched">
+      <div class="suggestions-grid">
+        <!-- Popular Searches -->
+        <div class="suggestion-card">
+          <h3>Popular Searches</h3>
+          <div class="suggestion-list">
+            <button 
+              class="suggestion-item"
+              *ngFor="let search of popularSearches"
+              (click)="performSearch(search.query, search.filters)"
+            >
+              <i [class]="search.icon"></i>
+              <div class="suggestion-content">
+                <span class="suggestion-title">{{ search.title }}</span>
+                <span class="suggestion-count">{{ search.count }} properties</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search by Location -->
+        <div class="suggestion-card">
+          <h3>Browse by Location</h3>
+          <div class="location-grid">
+            <button 
+              class="location-item"
+              *ngFor="let location of popularLocations"
+              (click)="searchByLocation(location)"
+            >
+              <img [src]="location.image" [alt]="location.name" />
+              <div class="location-info">
+                <span class="location-name">{{ location.name }}</span>
+                <span class="location-count">{{ location.count }} properties</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search by Type -->
+        <div class="suggestion-card">
+          <h3>Browse by Property Type</h3>
+          <div class="type-grid">
+            <button 
+              class="type-item"
+              *ngFor="let type of propertyTypes"
+              (click)="searchByType(type)"
+            >
+              <div class="type-icon">
+                <i [class]="type.icon"></i>
+              </div>
+              <div class="type-info">
+                <span class="type-name">{{ type.name }}</span>
+                <span class="type-count">{{ type.count }} available</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Price Ranges -->
+        <div class="suggestion-card">
+          <h3>Browse by Price Range</h3>
+          <div class="price-ranges">
+            <button 
+              class="price-range-item"
+              *ngFor="let range of priceRanges"
+              (click)="searchByPriceRange(range)"
+            >
+              <div class="price-range-info">
+                <span class="price-range-label">{{ range.label }}</span>
+                <span class="price-range-count">{{ range.count }} properties</span>
+              </div>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Searches -->
+    <div class="recent-searches" *ngIf="recentSearches.length > 0 && !hasSearched">
+      <h3>Recent Searches</h3>
+      <div class="recent-list">
+        <button 
+          class="recent-item"
+          *ngFor="let search of recentSearches"
+          (click)="performSearch(search.query, search.filters)"
+        >
+          <i class="fas fa-history"></i>
+          <span>{{ search.query }}</span>
+          <small>{{ search.date | date:'short' }}</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Tips -->
+    <div class="search-tips" *ngIf="!hasSearched">
+      <h3>Search Tips</h3>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <i class="fas fa-lightbulb"></i>
+          <div class="tip-content">
+            <h4>Use specific keywords</h4>
+            <p>Try searching for "3 bedroom house downtown" or "apartment with pool"</p>
+          </div>
+        </div>
+        
+        <div class="tip-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <div class="tip-content">
+            <h4>Search by location</h4>
+            <p>Enter city names, neighborhoods, or ZIP codes for location-specific results</p>
+          </div>
+        </div>
+        
+        <div class="tip-item">
+          <i class="fas fa-sliders-h"></i>
+          <div class="tip-content">
+            <h4>Use filters</h4>
+            <p>Narrow down results with price range, property type, and amenity filters</p>
+          </div>
+        </div>
+        
+        <div class="tip-item">
+          <i class="fas fa-heart"></i>
+          <div class="tip-content">
+            <h4>Save favorites</h4>
+            <p>Create an account to save properties and get personalized recommendations</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

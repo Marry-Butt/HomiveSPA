@@ -1,0 +1,284 @@
+<div class="property-detail-container" *ngIf="property">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <a routerLink="/properties">Properties</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>{{ property.title }}</span>
+    </nav>
+
+    <!-- Property Header -->
+    <div class="property-header">
+      <div class="property-title-section">
+        <h1>{{ property.title }}</h1>
+        <div class="property-location">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ property.address }}, {{ property.city }}, {{ property.state }}</span>
+        </div>
+        <div class="property-badges">
+          <span class="badge badge-type">{{ property.type }}</span>
+          <span class="badge badge-status" [class]="'badge-' + property.status.toLowerCase()">
+            {{ property.status }}
+          </span>
+          <span class="badge badge-featured" *ngIf="property.isFeatured">Featured</span>
+        </div>
+      </div>
+      
+      <div class="property-price-section">
+        <div class="price-display">
+          <span class="price">${{ property.price | number:'1.0-0' }}</span>
+          <span class="price-period" *ngIf="property.status === 'Rent'">/month</span>
+        </div>
+        <div class="property-actions">
+          <button 
+            class="btn btn-primary"
+            (click)="openContactModal()"
+          >
+            <i class="fas fa-envelope"></i>
+            Contact Owner
+          </button>
+          <button 
+            class="btn btn-outline favorite-btn"
+            [class.active]="isFavorite"
+            (click)="toggleFavorite()"
+          >
+            <i [class]="isFavorite ? 'fas fa-heart' : 'far fa-heart'"></i>
+            {{ isFavorite ? 'Saved' : 'Save' }}
+          </button>
+          <button class="btn btn-outline" (click)="shareProperty()">
+            <i class="fas fa-share-alt"></i>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Gallery and Map -->
+    <div class="property-media">
+      <div class="gallery-section">
+        <app-property-gallery 
+          [images]="property.images"
+          [title]="property.title">
+        </app-property-gallery>
+      </div>
+      
+      <div class="map-section" *ngIf="property.latitude && property.longitude">
+        <app-property-map 
+          [latitude]="property.latitude"
+          [longitude]="property.longitude"
+          [title]="property.title"
+          [address]="property.address">
+        </app-property-map>
+      </div>
+    </div>
+
+    <!-- Property Details -->
+    <div class="property-content">
+      <div class="main-content">
+        <!-- Key Features -->
+        <div class="features-section">
+          <h2>Key Features</h2>
+          <div class="features-grid">
+            <div class="feature-item" *ngIf="property.bedrooms">
+              <i class="fas fa-bed"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.bedrooms }}</span>
+                <span class="feature-label">Bedroom{{ property.bedrooms > 1 ? 's' : '' }}</span>
+              </div>
+            </div>
+            
+            <div class="feature-item" *ngIf="property.bathrooms">
+              <i class="fas fa-bath"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.bathrooms }}</span>
+                <span class="feature-label">Bathroom{{ property.bathrooms > 1 ? 's' : '' }}</span>
+              </div>
+            </div>
+            
+            <div class="feature-item" *ngIf="property.area">
+              <i class="fas fa-ruler-combined"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.area }}</span>
+                <span class="feature-label">Sq Ft</span>
+              </div>
+            </div>
+            
+            <div class="feature-item" *ngIf="property.yearBuilt">
+              <i class="fas fa-calendar-alt"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.yearBuilt }}</span>
+                <span class="feature-label">Year Built</span>
+              </div>
+            </div>
+            
+            <div class="feature-item" *ngIf="property.parking">
+              <i class="fas fa-car"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.parking }}</span>
+                <span class="feature-label">Parking</span>
+              </div>
+            </div>
+            
+            <div class="feature-item" *ngIf="property.lotSize">
+              <i class="fas fa-expand-arrows-alt"></i>
+              <div class="feature-info">
+                <span class="feature-value">{{ property.lotSize }}</span>
+                <span class="feature-label">Lot Size</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section">
+          <h2>Description</h2>
+          <div class="description-content" [innerHTML]="property.description"></div>
+        </div>
+
+        <!-- Amenities -->
+        <div class="amenities-section" *ngIf="property.amenities && property.amenities.length > 0">
+          <h2>Amenities</h2>
+          <div class="amenities-grid">
+            <div class="amenity-item" *ngFor="let amenity of property.amenities">
+              <i class="fas fa-check"></i>
+              <span>{{ amenity }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mortgage Calculator -->
+        <div class="mortgage-section">
+          <h2>Mortgage Calculator</h2>
+          <app-mortgage-calculator 
+            [propertyPrice]="property.price"
+            [compact]="true">
+          </app-mortgage-calculator>
+        </div>
+
+        <!-- Similar Properties -->
+        <div class="similar-properties" *ngIf="similarProperties.length > 0">
+          <h2>Similar Properties</h2>
+          <div class="similar-grid">
+            <app-property-card 
+              *ngFor="let similarProperty of similarProperties" 
+              [property]="similarProperty"
+              [showFavorite]="true">
+            </app-property-card>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar-content">
+        <!-- Contact Form -->
+        <div class="contact-card">
+          <h3>Interested in this property?</h3>
+          <app-contact-form 
+            [propertyId]="property.id"
+            [propertyTitle]="property.title"
+            [compact]="true">
+          </app-contact-form>
+        </div>
+
+        <!-- Property Details -->
+        <div class="details-card">
+          <h3>Property Details</h3>
+          <div class="details-list">
+            <div class="detail-item">
+              <span class="detail-label">Property ID:</span>
+              <span class="detail-value">{{ property.id }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Property Type:</span>
+              <span class="detail-value">{{ property.type }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Status:</span>
+              <span class="detail-value">{{ property.status }}</span>
+            </div>
+            <div class="detail-item" *ngIf="property.yearBuilt">
+              <span class="detail-label">Year Built:</span>
+              <span class="detail-value">{{ property.yearBuilt }}</span>
+            </div>
+            <div class="detail-item" *ngIf="property.lotSize">
+              <span class="detail-label">Lot Size:</span>
+              <span class="detail-value">{{ property.lotSize }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Listed Date:</span>
+              <span class="detail-value">{{ property.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Last Updated:</span>
+              <span class="detail-value">{{ property.updatedAt | date:'mediumDate' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Info -->
+        <div class="agent-card" *ngIf="property.agent">
+          <div class="agent-header">
+            <img 
+              [src]="property.agent.photo || '/assets/images/default-agent.jpg'" 
+              [alt]="property.agent.name"
+              class="agent-photo"
+            />
+            <div class="agent-info">
+              <h4>{{ property.agent.name }}</h4>
+              <p>{{ property.agent.title }}</p>
+            </div>
+          </div>
+          
+          <div class="agent-contact">
+            <a [href]="'tel:' + property.agent.phone" class="contact-btn">
+              <i class="fas fa-phone"></i>
+              {{ property.agent.phone }}
+            </a>
+            <a [href]="'mailto:' + property.agent.email" class="contact-btn">
+              <i class="fas fa-envelope"></i>
+              {{ property.agent.email }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Neighborhood Info -->
+        <div class="neighborhood-card" *ngIf="neighborhoodInfo">
+          <h3>Neighborhood</h3>
+          <div class="neighborhood-stats">
+            <div class="stat-item">
+              <span class="stat-label">Walk Score:</span>
+              <span class="stat-value">{{ neighborhoodInfo.walkScore }}/100</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Transit Score:</span>
+              <span class="stat-value">{{ neighborhoodInfo.transitScore }}/100</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Bike Score:</span>
+              <span class="stat-value">{{ neighborhoodInfo.bikeScore }}/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="!property && isLoading">
+  <app-loading-spinner [loadingText]="'Loading property details...'"></app-loading-spinner>
+</div>
+
+<!-- Error State -->
+<div class="error-container" *ngIf="!property && !isLoading && error">
+  <div class="error-content">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h2>Property Not Found</h2>
+    <p>{{ error }}</p>
+    <a routerLink="/properties" class="btn btn-primary">
+      Browse All Properties
+    </a>
+  </div>
+</div>

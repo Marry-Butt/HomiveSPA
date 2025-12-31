@@ -1,0 +1,211 @@
+<div class="mortgage-calculator-container" [class.compact]="compact">
+  <div class="container" *ngIf="!compact">
+    <div class="page-header">
+      <h1>Mortgage Calculator</h1>
+      <p>Calculate your monthly mortgage payments and see how much you can afford</p>
+    </div>
+  </div>
+
+  <div class="calculator-content">
+    <div class="calculator-form">
+      <h2 *ngIf="compact">Mortgage Calculator</h2>
+      <h2 *ngIf="!compact">Calculate Your Monthly Payment</h2>
+      
+      <form [formGroup]="calculatorForm" (ngSubmit)="calculate()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="homePrice">Home Price</label>
+            <div class="input-group">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                id="homePrice"
+                formControlName="homePrice"
+                placeholder="500,000"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+            </div>
+            <div class="error-message" *ngIf="isFieldInvalid('homePrice')">
+              <span *ngIf="calculatorForm.get('homePrice')?.errors?.['required']">Home price is required</span>
+              <span *ngIf="calculatorForm.get('homePrice')?.errors?.['min']">Home price must be greater than 0</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="downPayment">Down Payment</label>
+            <div class="input-group">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                id="downPayment"
+                formControlName="downPayment"
+                placeholder="100,000"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+            </div>
+            <div class="down-payment-percentage" *ngIf="downPaymentPercentage">
+              {{ downPaymentPercentage }}% of home price
+            </div>
+            <div class="error-message" *ngIf="isFieldInvalid('downPayment')">
+              <span *ngIf="calculatorForm.get('downPayment')?.errors?.['required']">Down payment is required</span>
+              <span *ngIf="calculatorForm.get('downPayment')?.errors?.['min']">Down payment must be greater than 0</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loanTerm">Loan Term</label>
+            <select id="loanTerm" formControlName="loanTerm" class="form-control">
+              <option value="15">15 years</option>
+              <option value="20">20 years</option>
+              <option value="25">25 years</option>
+              <option value="30">30 years</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="interestRate">Interest Rate</label>
+            <div class="input-group">
+              <input
+                type="number"
+                id="interestRate"
+                formControlName="interestRate"
+                placeholder="6.5"
+                step="0.01"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+              <span class="input-suffix">%</span>
+            </div>
+            <div class="error-message" *ngIf="isFieldInvalid('interestRate')">
+              <span *ngIf="calculatorForm.get('interestRate')?.errors?.['required']">Interest rate is required</span>
+              <span *ngIf="calculatorForm.get('interestRate')?.errors?.['min']">Interest rate must be greater than 0</span>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="!compact">
+            <label for="propertyTax">Annual Property Tax</label>
+            <div class="input-group">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                id="propertyTax"
+                formControlName="propertyTax"
+                placeholder="6,000"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="!compact">
+            <label for="homeInsurance">Annual Home Insurance</label>
+            <div class="input-group">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                id="homeInsurance"
+                formControlName="homeInsurance"
+                placeholder="1,200"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="!compact">
+            <label for="pmi">PMI (if applicable)</label>
+            <div class="input-group">
+              <span class="input-prefix">$</span>
+              <input
+                type="number"
+                id="pmi"
+                formControlName="pmi"
+                placeholder="200"
+                class="form-control"
+                (input)="onInputChange()"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="calculatorForm.invalid">
+            <i class="fas fa-calculator"></i>
+            Calculate Payment
+          </button>
+          <button type="button" class="btn btn-outline" (click)="resetForm()">
+            <i class="fas fa-redo"></i>
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="calculator-results" *ngIf="calculationResult">
+      <div class="results-header">
+        <h3>Your Monthly Payment</h3>
+        <div class="monthly-payment">
+          ${{ calculationResult.monthlyPayment | number:'1.2-2' }}
+        </div>
+      </div>
+
+      <div class="payment-breakdown">
+        <h4>Payment Breakdown</h4>
+        <div class="breakdown-item">
+          <span class="breakdown-label">Principal & Interest:</span>
+          <span class="breakdown-value">${{ calculationResult.principalAndInterest | number:'1.2-2' }}</span>
+        </div>
+        <div class="breakdown-item" *ngIf="calculationResult.propertyTax">
+          <span class="breakdown-label">Property Tax:</span>
+          <span class="breakdown-value">${{ calculationResult.propertyTax | number:'1.2-2' }}</span>
+        </div>
+        <div class="breakdown-item" *ngIf="calculationResult.homeInsurance">
+          <span class="breakdown-label">Home Insurance:</span>
+          <span class="breakdown-value">${{ calculationResult.homeInsurance | number:'1.2-2' }}</span>
+        </div>
+        <div class="breakdown-item" *ngIf="calculationResult.pmi">
+          <span class="breakdown-label">PMI:</span>
+          <span class="breakdown-value">${{ calculationResult.pmi | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="loan-summary" *ngIf="!compact">
+        <h4>Loan Summary</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Loan Amount:</span>
+            <span class="summary-value">${{ calculationResult.loanAmount | number:'1.0-0' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Interest:</span>
+            <span class="summary-value">${{ calculationResult.totalInterest | number:'1.0-0' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Payments:</span>
+            <span class="summary-value">${{ calculationResult.totalPayments | number:'1.0-0' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Payoff Date:</span>
+            <span class="summary-value">{{ calculationResult.payoffDate | date:'MMM yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="affordability-info" *ngIf="!compact">
+        <h4>Affordability Guidelines</h4>
+        <div class="affordability-item">
+          <span class="affordability-label">Recommended Income:</span>
+          <span class="affordability-value">${{ calculationResult.recommendedIncome | number:'1.0-0' }}/year</span>
+          <small>(28% debt-to-income ratio)</small>
+        </div>
+      </div>
+
+      <div class="chart-container" *ngIf="!compact && showChart">
+        <!-- Placeholder for payment chart -->
+        <canvas #paymentChart></canvas>
+      </div>
+    </div>
+  </div>
+</div>

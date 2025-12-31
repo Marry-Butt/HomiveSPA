@@ -1,0 +1,89 @@
+<div class="search-bar">
+  <form class="search-form" (ngSubmit)="onSubmit()" [formGroup]="searchForm">
+    <div class="search-input-group">
+      <div class="search-input">
+        <i class="fas fa-search search-icon"></i>
+        <input
+          type="text"
+          formControlName="query"
+          [placeholder]="placeholder"
+          class="search-field"
+          (input)="onInputChange()"
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          class="clear-btn"
+          *ngIf="searchForm.get('query')?.value"
+          (click)="clearSearch()"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="quick-filters" *ngIf="showQuickFilters">
+        <button
+          type="button"
+          class="filter-btn"
+          [class.active]="selectedType === 'house'"
+          (click)="selectType('house')"
+        >
+          <i class="fas fa-home"></i>
+          Houses
+        </button>
+        <button
+          type="button"
+          class="filter-btn"
+          [class.active]="selectedType === 'apartment'"
+          (click)="selectType('apartment')"
+        >
+          <i class="fas fa-building"></i>
+          Apartments
+        </button>
+        <button
+          type="button"
+          class="filter-btn"
+          [class.active]="selectedType === 'plot'"
+          (click)="selectType('plot')"
+        >
+          <i class="fas fa-map"></i>
+          Plots
+        </button>
+      </div>
+      
+      <div class="search-actions">
+        <button type="submit" class="btn btn-primary search-btn">
+          <i class="fas fa-search"></i>
+          Search
+        </button>
+        
+        <button
+          type="button"
+          class="btn btn-outline advanced-btn"
+          *ngIf="showAdvanced"
+          (click)="openAdvancedSearch()"
+        >
+          <i class="fas fa-sliders-h"></i>
+          Advanced
+        </button>
+      </div>
+    </div>
+  </form>
+  
+  <!-- Search Suggestions -->
+  <div class="search-suggestions" *ngIf="suggestions.length > 0 && showSuggestions">
+    <div class="suggestions-list">
+      <div
+        class="suggestion-item"
+        *ngFor="let suggestion of suggestions; trackBy: trackBySuggestion"
+        (click)="selectSuggestion(suggestion)"
+      >
+        <i class="fas fa-map-marker-alt suggestion-icon"></i>
+        <div class="suggestion-content">
+          <span class="suggestion-text">{{ suggestion.text }}</span>
+          <span class="suggestion-type">{{ suggestion.type }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
